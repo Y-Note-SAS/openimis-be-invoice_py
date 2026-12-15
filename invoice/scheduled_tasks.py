@@ -500,7 +500,7 @@ def invoice_generation_job():
         today = py_datetime.today()
         all_invoices = Invoice.objects.filter(
             is_deleted=False,
-            date_valid_to__date=today.date()
+            date_valid_to__date="2026-12-04"
         )
         logger.warning("All invoices found %s ", all_invoices)
         for invoice in all_invoices:
@@ -677,54 +677,55 @@ def invoice_generation_job():
                                                             "status": 1,
                                                             "cron_job_code": code
                                                         }
-                                                        if policy.family.head_insuree:
-                                                            values["subject_id"] = family.head_insuree.id
-                                                            values["subject_type"] = "insuree"
-                                                            values["thirdparty_id"] = policy_holder.id
-                                                            values["thirdparty_type"] = "policyholder"
-                                                            if family_amount > 0:
-                                                                # update code as two invoice will be
-                                                                # created as the code is unique
-                                                                values["code"] = values["code"] + "-G"
-                                                                values["cron_job_code"] = values["cron_job_code"] + "-G"
-                                                        invoice_service = InvoiceService(user=admin_user)
-                                                        result_invoice = invoice_service.create(
-                                                            values
-                                                        )
-                                                        logger.warning(
-                                                            "Invoice government_amount created %s",
-                                                            result_invoice)
-                                                        print("Invoice government_amount created ",
-                                                            result_invoice)
-                                                        if result_invoice["success"] is True:
-                                                            invoice_line_item_service =\
-                                                                InvoiceLineItemService(user=admin_user)
-                                                            item_values = {
-                                                                "invoice_id": result_invoice["data"]["id"],
-                                                                "code": code,
-                                                                "ledger_account": "Etat",
-                                                                "quantity": quantity,
-                                                                "unit_price": government_amount,
-                                                                "amount_net": government_amount,
-                                                                "amount_total": government_amount,
-                                                                "cron_job_code": code
-                                                            }
-                                                            if family_amount > 0:
-                                                                # update code as two invoice will be
-                                                                # created as the code is unique
-                                                                item_values["code"] = item_values["code"] + "-G" +\
-                                                                str(py_datetime.now())
-                                                                item_values["cron_job_code"] = item_values["cron_job_code"] + "-G" +\
-                                                                str(py_datetime.now())
-                                                            result = invoice_line_item_service.create(
-                                                                item_values
-                                                            )
-                                                            logger.warning(
-                                                                "Invoice line gov_amount created %s",
-                                                                result)
+                                                        print("La facture gov devrait etre crée", values)
+                                                        # if policy.family.head_insuree:
+                                                        #     values["subject_id"] = family.head_insuree.id
+                                                        #     values["subject_type"] = "insuree"
+                                                        #     values["thirdparty_id"] = policy_holder.id
+                                                        #     values["thirdparty_type"] = "policyholder"
+                                                        #     if family_amount > 0:
+                                                        #         # update code as two invoice will be
+                                                        #         # created as the code is unique
+                                                        #         values["code"] = values["code"] + "-G"
+                                                        #         values["cron_job_code"] = values["cron_job_code"] + "-G"
+                                                        # invoice_service = InvoiceService(user=admin_user)
+                                                        # result_invoice = invoice_service.create(
+                                                        #     values
+                                                        # )
+                                                        # logger.warning(
+                                                        #     "Invoice government_amount created %s",
+                                                        #     result_invoice)
+                                                        # print("Invoice government_amount created ",
+                                                        #     result_invoice)
+                                                        # if result_invoice["success"] is True:
+                                                        #     invoice_line_item_service =\
+                                                        #         InvoiceLineItemService(user=admin_user)
+                                                        #     item_values = {
+                                                        #         "invoice_id": result_invoice["data"]["id"],
+                                                        #         "code": code,
+                                                        #         "ledger_account": "Etat",
+                                                        #         "quantity": quantity,
+                                                        #         "unit_price": government_amount,
+                                                        #         "amount_net": government_amount,
+                                                        #         "amount_total": government_amount,
+                                                        #         "cron_job_code": code
+                                                        #     }
+                                                        #     if family_amount > 0:
+                                                        #         # update code as two invoice will be
+                                                        #         # created as the code is unique
+                                                        #         item_values["code"] = item_values["code"] + "-G" +\
+                                                        #         str(py_datetime.now())
+                                                        #         item_values["cron_job_code"] = item_values["cron_job_code"] + "-G" +\
+                                                        #         str(py_datetime.now())
+                                                        #     result = invoice_line_item_service.create(
+                                                        #         item_values
+                                                        #     )
+                                                        #     logger.warning(
+                                                        #         "Invoice line gov_amount created %s",
+                                                        #         result)
                                                     # create Family invoice
                                                     if family_amount > 0:
-                                                        invoice_service = InvoiceService(user=admin_user)
+                                                        # invoice_service = InvoiceService(user=admin_user)
                                                         fam_values = {
                                                             "code": code,
                                                             "date_due": date_due,
@@ -735,37 +736,38 @@ def invoice_generation_job():
                                                             "status": 1,
                                                             "cron_job_code": code
                                                         }
-                                                        if policy.family.head_insuree:
-                                                            fam_values["subject_id"] = policy.\
-                                                                family.head_insuree.id
-                                                            fam_values["subject_type"] = "insuree"
-                                                            fam_values["thirdparty_id"] = policy.\
-                                                                family.head_insuree.id
-                                                            fam_values["thirdparty_type"] = "insuree"
-                                                        result_invoice = invoice_service.create(
-                                                            fam_values
-                                                        )
-                                                        logger.warning(
-                                                            "Invoice family amount created %s",
-                                                            result_invoice)
-                                                        if result_invoice["success"] is True:
-                                                            invoice_line_item_service =\
-                                                                InvoiceLineItemService(user=admin_user)
-                                                            result = invoice_line_item_service.create(
-                                                                {
-                                                                    "invoice_id": result_invoice["data"]["id"],
-                                                                    "code": code,
-                                                                    "ledger_account": "Cotisant",
-                                                                    "quantity": quantity,
-                                                                    "unit_price": family_amount,
-                                                                    "amount_net": family_amount,
-                                                                    "amount_total": family_amount,
-                                                                    "cron_job_code": code
-                                                                }
-                                                            )
-                                                            logger.warning(
-                                                                "Invoice line amount_family created %s",
-                                                                result)
+                                                        print("La facture pour famille devrait aussi etre cree ", fam_values)
+                                                        # if policy.family.head_insuree:
+                                                        #     fam_values["subject_id"] = policy.\
+                                                        #         family.head_insuree.id
+                                                        #     fam_values["subject_type"] = "insuree"
+                                                        #     fam_values["thirdparty_id"] = policy.\
+                                                        #         family.head_insuree.id
+                                                        #     fam_values["thirdparty_type"] = "insuree"
+                                                        # result_invoice = invoice_service.create(
+                                                        #     fam_values
+                                                        # )
+                                                        # logger.warning(
+                                                        #     "Invoice family amount created %s",
+                                                        #     result_invoice)
+                                                        # if result_invoice["success"] is True:
+                                                        #     invoice_line_item_service =\
+                                                        #         InvoiceLineItemService(user=admin_user)
+                                                        #     result = invoice_line_item_service.create(
+                                                        #         {
+                                                        #             "invoice_id": result_invoice["data"]["id"],
+                                                        #             "code": code,
+                                                        #             "ledger_account": "Cotisant",
+                                                        #             "quantity": quantity,
+                                                        #             "unit_price": family_amount,
+                                                        #             "amount_net": family_amount,
+                                                        #             "amount_total": family_amount,
+                                                        #             "cron_job_code": code
+                                                        #         }
+                                                        #     )
+                                                        #     logger.warning(
+                                                        #         "Invoice line amount_family created %s",
+                                                        #         result)
     logger.warning("Crontab for invoices generation finished...")
     return True
 
@@ -775,7 +777,7 @@ def schedule_tasks(scheduler: BackgroundScheduler):
     """
     scheduler.add_job(
         invoice_generation_job,
-        trigger=CronTrigger(day='4,9,14,19', hour=21, minute=0),
+        trigger=CronTrigger(day='4,9,14,19', hour=19, minute=0),
         id="automatic_invoices_generation",
         max_instances=1,
         replace_existing=True,
