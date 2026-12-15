@@ -777,7 +777,7 @@ def schedule_tasks(scheduler: BackgroundScheduler):
     """
     scheduler.add_job(
         invoice_generation_job,
-        trigger=CronTrigger(day='15', hour=19, minute=0),
+        trigger=CronTrigger(day='15', hour=20, minute=10),
         id="automatic_invoices_generation",
         max_instances=1,
         replace_existing=True,
