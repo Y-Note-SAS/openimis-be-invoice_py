@@ -500,7 +500,7 @@ def invoice_generation_job():
         today = py_datetime.today()
         all_invoices = Invoice.objects.filter(
             is_deleted=False,
-            date_valid_to__date=today.date()
+            date_valid_to__date="2026-12-04"
         )
         logger.warning("All invoices found %s ", all_invoices)
         for invoice in all_invoices:
@@ -677,6 +677,7 @@ def invoice_generation_job():
                                                             "status": 1,
                                                             "cron_job_code": code
                                                         }
+                                                        print("La facture gov devrait etre crée", values)
                                                         if policy.family.head_insuree:
                                                             values["subject_id"] = family.head_insuree.id
                                                             values["subject_type"] = "insuree"
@@ -735,6 +736,7 @@ def invoice_generation_job():
                                                             "status": 1,
                                                             "cron_job_code": code
                                                         }
+                                                        print("La facture pour famille devrait aussi etre cree ", fam_values)
                                                         if policy.family.head_insuree:
                                                             fam_values["subject_id"] = policy.\
                                                                 family.head_insuree.id
@@ -775,7 +777,7 @@ def schedule_tasks(scheduler: BackgroundScheduler):
     """
     scheduler.add_job(
         invoice_generation_job,
-        trigger=CronTrigger(day='4,9,14,19', hour=21, minute=0),
+        trigger=CronTrigger(day='15', hour=11, minute=35),
         id="automatic_invoices_generation",
         max_instances=1,
         replace_existing=True,
