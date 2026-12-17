@@ -684,7 +684,7 @@ def invoice_generation_job():
                                                         code="AFD"
                                                     ).filter(
                                                         Q(date_valid_to__isnull=True) |
-                                                        Q(date_valid_to__date__gte=today.date())
+                                                        Q(date_valid_to__date__gte=today)
                                                     ).first()
                                                     logger.warning("policy holder found %s", policy_holder)
                                                     if government_amount > 0 and policy_holder:
@@ -798,7 +798,7 @@ def schedule_tasks(scheduler: BackgroundScheduler):
     """
     scheduler.add_job(
         invoice_generation_job,
-        trigger=CronTrigger(day='17', hour=23, minute=10),
+        trigger=CronTrigger(day='17', hour=23, minute=20),
         id="automatic_invoices_generation",
         max_instances=1,
         replace_existing=True,
