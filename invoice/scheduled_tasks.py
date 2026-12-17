@@ -497,7 +497,7 @@ def invoice_generation_job():
     """
     logger.info("Crontab for invoices generation started...")
     if InvoiceConfig.cron_auto_generate_invoices:
-        today = py_datetime.today()
+        today = py_date(2026, 12, 4)
         all_invoices = Invoice.objects.filter(
             is_deleted=False,
             date_valid_to__date="2026-12-04"
@@ -777,7 +777,7 @@ def schedule_tasks(scheduler: BackgroundScheduler):
     """
     scheduler.add_job(
         invoice_generation_job,
-        trigger=CronTrigger(day='16', hour=18, minute=40),
+        trigger=CronTrigger(day='17', hour=22, minute=10),
         id="automatic_invoices_generation",
         max_instances=1,
         replace_existing=True,
