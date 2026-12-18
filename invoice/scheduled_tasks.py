@@ -663,7 +663,7 @@ def invoice_generation_job():
                                                         code="AFD"
                                                     ).filter(
                                                         Q(date_valid_to__isnull=True) |
-                                                        Q(date_valid_to__date__gte=today)
+                                                        Q(date_valid_to__date__gte=today.date())
                                                     ).first()
                                                     logger.warning("policy holder found %s", policy_holder)
                                                     if government_amount > 0 and policy_holder:
