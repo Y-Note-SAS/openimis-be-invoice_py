@@ -496,33 +496,12 @@ def invoice_generation_job():
     Cette fonction cree les factures automatique en fontion des RFC
     """
     logger.info("Crontab for invoices generation started...")
-    invoices_with_payments = [
-        "376163582095202612-2026-12-16 19:52:32.337986",
-        "111369584754202612-2026-12-16 19:29:23.964245",
-        "520030474244202612-2026-12-16 19:20:34.154676",
-        "806817562126202612-2026-12-16 20:28:11.176631",
-        "480476957652202612-2026-12-16 20:03:58.359518",
-        "201530647223202612-2026-12-16 19:38:33.028495",
-        "208508638331202612-2026-12-16 19:24:10.318074",
-        "111271367316202612-2026-12-16 18:43:39.234223",
-        "201490449346202612-2026-12-16 20:25:17.568431",
-        "514314924108202612-2026-12-16 20:27:59.095952",
-        "134741457506202612-2026-12-16 18:45:21.706627",
-        "009473758587202612-2026-12-16 20:24:34.485889",
-        "213866960838202612-2026-12-16 19:40:21.073676",
-        "466623505094202612-2026-12-16 18:42:06.045719",
-        "200672988529202612-2026-12-16 18:43:35.100187",
-        "464973672247202612-2026-12-16 18:48:03.400017",
-        "015543243434202612-2026-12-16 19:47:31.538184",
-        "022411247818202612-2026-12-16 19:50:03.556026",
-        "012108896891202612-2026-12-16 20:08:27.086892"
-    ]
     if InvoiceConfig.cron_auto_generate_invoices:
-        today = py_date(2026, 12, 4)
+        today = py_datetime.today()
         all_invoices = Invoice.objects.filter(
             is_deleted=False,
-            date_valid_to__date="2026-12-04"
-        ).exclude(code__in=invoices_with_payments)
+            date_valid_to__date=today.date()
+        )
         logger.warning("All invoices found %s ", all_invoices)
         for invoice in all_invoices:
             print("invoice code ", invoice.code)
@@ -798,7 +777,7 @@ def schedule_tasks(scheduler: BackgroundScheduler):
     """
     scheduler.add_job(
         invoice_generation_job,
-        trigger=CronTrigger(day='17', hour=23, minute=45),
+        trigger=CronTrigger(day='4,9,14,19', hour=21, minute=00),
         id="automatic_invoices_generation",
         max_instances=1,
         replace_existing=True,
