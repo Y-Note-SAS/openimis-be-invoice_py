@@ -787,7 +787,7 @@ def schedule_tasks(scheduler: BackgroundScheduler):
 
     scheduler.add_job(
         get_policies_for_renewal,
-        trigger=CronTrigger(hour=22, minute=35),
+        trigger=CronTrigger(hour=8, minute=30),
         id="openimis_renewal_batch",
         max_instances=1,
         replace_existing=True,
