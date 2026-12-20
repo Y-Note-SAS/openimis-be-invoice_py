@@ -500,7 +500,7 @@ def invoice_generation_job():
         today = py_datetime.today()
         all_invoices = Invoice.objects.filter(
             is_deleted=False,
-            date_valid_to__date="2026-12-04"
+            date_valid_to__date=today.date()
         )
         logger.warning("All invoices found %s ", all_invoices)
         for invoice in all_invoices:
@@ -771,14 +771,24 @@ def invoice_generation_job():
     logger.warning("Crontab for invoices generation finished...")
     return True
 
+from policy.tasks import get_policies_for_renewal
 def schedule_tasks(scheduler: BackgroundScheduler):
     """
     This is the function to attach job to the system
     """
     scheduler.add_job(
         invoice_generation_job,
-        trigger=CronTrigger(day='16', hour=13, minute=15),
+        trigger=CronTrigger(day='4,9,14,19', hour=21, minute=0),
         id="automatic_invoices_generation",
+        max_instances=1,
+        replace_existing=True,
+        # misfire_grace_time=0 # Don't allow late executions
+    )
+
+    scheduler.add_job(
+        get_policies_for_renewal,
+        trigger=CronTrigger(hour=8, minute=30),
+        id="openimis_renewal_batch",
         max_instances=1,
         replace_existing=True,
         # misfire_grace_time=0 # Don't allow late executions
